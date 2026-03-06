@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duck App 🦆</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #FFD93D;
+  --orange: #FF6B35;
+  --blue: #4ECDC4;
+  --purple: #A855F7;
+  --green: #22C55E;
+  --red: #EF4444;
+  --dark: #1a1a2e;
+  --darker: #0f0f1a;
+  --card: #16213e;
+  --card2: #1a1a3e;
+  --text: #f0f0ff;
+  --muted: #8888aa;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--darker);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== BUBBLES BG ===== */
+.bg-bubbles {
+  position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden;
+}
+.bubble {
+  position:absolute; border-radius:50%; opacity:0.06; animation: floatUp 15s infinite;
+}
+.bubble:nth-child(1){width:80px;height:80px;background:var(--yellow);left:10%;animation-delay:0s;animation-duration:12s;}
+.bubble:nth-child(2){width:120px;height:120px;background:var(--blue);left:30%;animation-delay:3s;animation-duration:18s;}
+.bubble:nth-child(3){width:60px;height:60px;background:var(--purple);left:60%;animation-delay:6s;animation-duration:14s;}
+.bubble:nth-child(4){width:100px;height:100px;background:var(--orange);left:80%;animation-delay:1s;animation-duration:16s;}
+.bubble:nth-child(5){width:50px;height:50px;background:var(--green);left:50%;animation-delay:9s;animation-duration:11s;}
+@keyframes floatUp { 0%{transform:translateY(110vh) rotate(0deg);opacity:0.06} 100%{transform:translateY(-100px) rotate(360deg);opacity:0;} }
+
+/* ===== SCREENS ===== */
+.screen { display:none; position:relative; z-index:1; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ===== LANGUAGE SELECT SCREEN ===== */
+#lang-screen {
+  align-items:center; justify-content:center;
+  background: radial-gradient(ellipse at center, #1a1a3e 0%, #0f0f1a 100%);
+  padding: 30px 20px;
+}
+.lang-title {
+  font-family:'Fredoka One',cursive;
+  font-size:3.5rem; color:var(--yellow);
+  text-shadow: 0 0 40px rgba(255,217,61,0.5);
+  margin-bottom:8px; text-align:center;
+}
+.duck-big { font-size:5rem; text-align:center; margin-bottom:6px; animation: waddle 1s ease-in-out infinite alternate; }
+@keyframes waddle { 0%{transform:rotate(-8deg) translateY(0)} 100%{transform:rotate(8deg) translateY(-8px)} }
+.lang-sub { color:var(--muted); text-align:center; margin-bottom:30px; font-size:1rem; }
+.lang-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:14px; max-width:680px; width:100%;
+}
+.lang-btn {
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius:16px; padding:16px 12px;
+  cursor:pointer; transition:all 0.3s;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  color: var(--text); font-family:'Nunito',sans-serif; font-size:0.95rem; font-weight:700;
+}
+.lang-btn:hover { border-color:var(--yellow); transform:translateY(-4px); box-shadow:0 10px 30px rgba(255,217,61,0.2); }
+.lang-btn .flag { font-size:2.2rem; }
+.lang-btn .lang-name { font-size:0.9rem; color:var(--muted); font-weight:600; }
+
+/* ===== HOME SCREEN ===== */
+#home-screen {
+  background: radial-gradient(ellipse at top, #1a1a3e 0%, #0f0f1a 100%);
+}
+.top-bar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px;
+  background:rgba(255,255,255,0.04);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.top-logo { font-family:'Fredoka One',cursive; font-size:1.6rem; color:var(--yellow); display:flex; align-items:center; gap:8px; }
+.top-stats { display:flex; gap:16px; align-items:center; }
+.stat-chip {
+  display:flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,0.06); border-radius:20px;
+  padding:5px 12px; font-size:0.85rem; font-weight:700;
+}
+.stat-chip.stars { color:var(--yellow); }
+.stat-chip.level { color:var(--blue); }
+.profile-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.2rem; cursor:pointer; border:2px solid var(--yellow);
+  transition:transform 0.2s;
+}
+.profile-avatar:hover { transform:scale(1.1); }
+
+.home-content { flex:1; overflow-y:auto; padding:20px; }
+
+.section-title {
+  font-family:'Fredoka One',cursive; font-size:1.4rem;
+  color:var(--yellow); margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+
+/* Hero Banner */
+.hero-banner {
+  background: linear-gradient(135deg, #2a1a5e, #1a2a5e);
+  border-radius:20px; padding:24px;
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:24px; border:1px solid rgba(78,205,196,0.3);
+  position:relative; overflow:hidden;
+}
+.hero-banner::before {
+  content:''; position:absolute; top:-30px; right:-30px;
+  width:150px; height:150px; background:rgba(78,205,196,0.1);
+  border-radius:50%;
+}
+.hero-text h2 { font-family:'Fredoka One',cursive; font-size:1.8rem; color:var(--blue); margin-bottom:6px; }
+.hero-text p { color:var(--muted); font-size:0.9rem; max-width:200px; }
+.hero-duck { font-size:4rem; animation:waddle 1.5s ease-in-out infinite alternate; }
+.hero-btn {
+  display:inline-block; margin-top:12px;
+  background:var(--blue); color:var(--darker);
+  padding:8px 20px; border-radius:20px;
+  font-weight:800; font-size:0.9rem; cursor:pointer;
+  border:none; transition:all 0.3s;
+}
+.hero-btn:hover { background:var(--yellow); transform:scale(1.05); }
+
+/* Quick Games */
+.games-grid {
+  display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:24px;
+}
+.game-card {
+  background: var(--card);
+  border-radius:18px; padding:18px;
+  cursor:pointer; transition:all 0.3s;
+  border:2px solid transparent;
+  display:flex; flex-direction:column; gap:8px;
+  position:relative; overflow:hidden;
+}
+.game-card::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:3px; border-radius:18px 18px 0 0;
+}
+.game-card.html::before { background:var(--orange); }
+.game-card.css::before { background:var(--blue); }
+.game-card.cpp::before { background:var(--purple); }
+.game-card.quiz::before { background:var(--green); }
+.game-card:hover { border-color:var(--yellow); transform:translateY(-4px); box-shadow:0 15px 40px rgba(0,0,0,0.4); }
+.game-icon { font-size:2rem; }
+.game-title { font-family:'Fredoka One',cursive; font-size:1.1rem; }
+.game-desc { font-size:0.8rem; color:var(--muted); }
+.game-progress { background:rgba(255,255,255,0.08); border-radius:8px; height:6px; overflow:hidden; margin-top:4px; }
+.game-progress-fill { height:100%; border-radius:8px; transition:width 1s ease; }
+.html .game-progress-fill { background:var(--orange); width:35%; }
+.css .game-progress-fill { background:var(--blue); width:20%; }
+.cpp .game-progress-fill { background:var(--purple); width:10%; }
+.quiz .game-progress-fill { background:var(--green); width:50%; }
+
+/* Bottom Nav */
+.bottom-nav {
+  display:flex; justify-content:space-around; align-items:center;
+  padding:12px 0 8px;
+  background:rgba(22,33,62,0.95);
+  border-top:1px solid rgba(255,255,255,0.06);
+  backdrop-filter:blur(10px);
+}
+.nav-item {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:pointer; padding:6px 14px; border-radius:12px;
+  transition:all 0.2s; color:var(--muted); font-size:0.7rem; font-weight:700;
+}
+.nav-item .nav-icon { font-size:1.4rem; }
+.nav-item.active { color:var(--yellow); }
+.nav-item:hover { background:rgba(255,217,61,0.1); color:var(--yellow); }
+
+/* ===== GAME SCREEN ===== */
+#game-screen {
+  background: radial-gradient(ellipse at top, #0f1a2e 0%, #0f0f1a 100%);
+}
+.game-header {
+  padding:14px 20px;
+  display:flex; align-items:center; gap:14px;
+  background:rgba(255,255,255,0.04);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.back-btn {
+  background:rgba(255,255,255,0.08); border:none; border-radius:10px;
+  padding:8px 14px; color:var(--text); cursor:pointer;
+  font-family:'Nunito',sans-serif; font-weight:700; font-size:0.9rem;
+  display:flex; align-items:center; gap:6px; transition:all 0.2s;
+}
+.back-btn:hover { background:rgba(255,255,255,0.14); }
+.game-header-info { flex:1; }
+.game-header-title { font-family:'Fredoka One',cursive; font-size:1.2rem; color:var(--yellow); }
+.lesson-progress { display:flex; align-items:center; gap:10px; margin-top:4px; }
+.lesson-bar { flex:1; background:rgba(255,255,255,0.1); border-radius:8px; height:8px; overflow:hidden; }
+.lesson-bar-fill { height:100%; background:linear-gradient(90deg,var(--blue),var(--purple)); border-radius:8px; transition:width 0.5s; }
+.lesson-num { font-size:0.8rem; color:var(--muted); font-weight:700; }
+.hearts { display:flex; gap:4px; }
+.heart { font-size:1.2rem; }
+
+.game-content { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:16px; }
+
+/* Question Card */
+.question-card {
+  background:var(--card); border-radius:20px; padding:24px;
+  border:1px solid rgba(255,255,255,0.06);
+  animation: slideIn 0.4s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.duck-mascot { font-size:2.5rem; margin-bottom:10px; display:block; }
+.question-text { font-size:1.05rem; font-weight:700; line-height:1.5; margin-bottom:16px; }
+.code-block {
+  background:#0a0a1a; border-radius:12px; padding:16px;
+  font-family:'Courier New',monospace; font-size:0.9rem;
+  border:1px solid rgba(78,205,196,0.2); margin-bottom:16px;
+  color:#a0ffa0; line-height:1.6; position:relative;
+}
+.code-block .kw { color:#ff79c6; }
+.code-block .str { color:#f1fa8c; }
+.code-block .com { color:#6272a4; }
+.code-block .num { color:#bd93f9; }
+.code-block .tag { color:#ff6b6b; }
+.code-block .attr { color:#4ecdc4; }
+
+.options-grid { display:grid; gap:10px; }
+.option-btn {
+  background:rgba(255,255,255,0.05); border:2px solid rgba(255,255,255,0.1);
+  border-radius:14px; padding:14px 18px;
+  color:var(--text); cursor:pointer; text-align:left;
+  font-family:'Nunito',sans-serif; font-size:0.95rem; font-weight:700;
+  transition:all 0.2s; display:flex; align-items:center; gap:12px;
+}
+.option-btn:hover { border-color:var(--blue); background:rgba(78,205,196,0.1); }
+.option-btn.correct { border-color:var(--green); background:rgba(34,197,94,0.15); animation:bounce 0.4s; }
+.option-btn.wrong { border-color:var(--red); background:rgba(239,68,68,0.15); animation:shake 0.4s; }
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.option-letter {
+  width:28px; height:28px; border-radius:8px;
+  background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center;
+  font-size:0.8rem; font-weight:900; flex-shrink:0;
+}
+
+/* Feedback */
+.feedback-box {
+  border-radius:16px; padding:16px 20px;
+  display:flex; align-items:center; gap:14px;
+  animation:slideIn 0.3s ease;
+}
+.feedback-box.correct-fb { background:rgba(34,197,94,0.15); border:2px solid var(--green); }
+.feedback-box.wrong-fb { background:rgba(239,68,68,0.15); border:2px solid var(--red); }
+.fb-icon { font-size:1.8rem; }
+.fb-text { flex:1; }
+.fb-text strong { display:block; margin-bottom:2px; }
+.fb-text p { font-size:0.85rem; color:var(--muted); }
+.continue-btn {
+  background:var(--green); color:white; border:none; border-radius:12px;
+  padding:12px 24px; font-family:'Nunito',sans-serif; font-weight:800;
+  font-size:1rem; cursor:pointer; width:100%; transition:all 0.2s;
+}
+.continue-btn:hover { transform:scale(1.02); filter:brightness(1.1); }
+.continue-btn.wrong-btn { background:var(--red); }
+
+/* Stars reward */
+.stars-popup {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:var(--card); border-radius:24px; padding:30px 40px;
+  text-align:center; z-index:1000; box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  border:2px solid var(--yellow); animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes popIn { from{transform:translate(-50%,-50%) scale(0.5);opacity:0} to{transform:translate(-50%,-50%) scale(1);opacity:1} }
+.stars-popup h2 { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--yellow); margin-bottom:8px; }
+.stars-row { font-size:2.5rem; margin:10px 0; display:flex; justify-content:center; gap:4px; }
+.star-anim { animation: starSpin 0.5s ease forwards; opacity:0; }
+.star-anim:nth-child(1){animation-delay:0.1s}
+.star-anim:nth-child(2){animation-delay:0.2s}
+.star-anim:nth-child(3){animation-delay:0.3s}
+.star-anim:nth-child(4){animation-delay:0.4s}
+.star-anim:nth-child(5){animation-delay:0.5s}
+@keyframes starSpin { from{transform:scale(0) rotate(-180deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.popup-close { background:var(--yellow); color:var(--darker); border:none; border-radius:12px; padding:10px 30px; font-family:'Nunito',sans-serif; font-weight:800; font-size:1rem; cursor:pointer; margin-top:12px; }
+
+/* ===== CODE EDITOR SCREEN ===== */
+#editor-screen { background: #0a0a1a; }
+.editor-header {
+  padding:14px 20px; display:flex; align-items:center; gap:14px;
+  background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.editor-content { flex:1; display:flex; flex-direction:column; padding:16px; gap:12px; overflow-y:auto; }
+.editor-label { font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.code-textarea {
+  width:100%; background:#0d0d1f; border:1px solid rgba(78,205,196,0.2);
+  border-radius:14px; padding:14px; color:#a0ffa0;
+  font-family:'Courier New',monospace; font-size:0.9rem; line-height:1.6;
+  resize:vertical; min-height:200px; outline:none;
+  transition:border-color 0.2s;
+}
+.code-textarea:focus { border-color:var(--blue); }
+.run-btn {
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:white; border:none; border-radius:14px;
+  padding:14px; font-family:'Fredoka One',cursive; font-size:1.1rem;
+  cursor:pointer; transition:all 0.3s; letter-spacing:1px;
+}
+.run-btn:hover { transform:scale(1.02); filter:brightness(1.1); }
+.accuracy-bar-wrap { background:rgba(255,255,255,0.06); border-radius:12px; height:20px; overflow:hidden; position:relative; }
+.accuracy-bar-fill { height:100%; border-radius:12px; transition:width 1s cubic-bezier(0.4,0,0.2,1); display:flex; align-items:center; justify-content:flex-end; padding-right:10px; }
+.accuracy-bar-fill span { font-size:0.75rem; font-weight:800; color:white; }
+.preview-frame {
+  background:white; border-radius:14px; min-height:150px;
+  border:1px solid rgba(255,255,255,0.1); overflow:hidden;
+}
+.preview-frame iframe { width:100%; border:none; border-radius:14px; min-height:150px; }
+
+/* ===== SUPPORT SCREEN ===== */
+#support-screen { background: radial-gradient(ellipse at top, #1a0a2e 0%, #0f0f1a 100%); }
+.support-content { flex:1; overflow-y:auto; padding:20px; }
+.support-card {
+  background:var(--card); border-radius:20px; padding:24px;
+  margin-bottom:16px; border:1px solid rgba(168,85,247,0.2);
+}
+.support-title { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--purple); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.support-desc { color:var(--muted); font-size:0.9rem; margin-bottom:16px; line-height:1.6; }
+.qr-box {
+  background:#fff; border-radius:16px; padding:16px;
+  display:inline-block; margin-bottom:12px;
+}
+.qr-box img { width:180px; height:180px; display:block; }
+.amount-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.amount-chip {
+  background:rgba(168,85,247,0.1); border:2px solid rgba(168,85,247,0.3);
+  border-radius:20px; padding:6px 16px; cursor:pointer;
+  font-weight:700; font-size:0.9rem; transition:all 0.2s; color:var(--text);
+}
+.amount-chip:hover, .amount-chip.selected { background:var(--purple); border-color:var(--purple); color:white; }
+.donate-input {
+  width:100%; background:rgba(255,255,255,0.06); border:2px solid rgba(168,85,247,0.3);
+  border-radius:12px; padding:12px 16px; color:var(--text);
+  font-family:'Nunito',sans-serif; font-size:1rem; outline:none; margin-bottom:12px;
+}
+.donate-input:focus { border-color:var(--purple); }
+.donate-btn {
+  background:linear-gradient(135deg,var(--purple),#7c3aed);
+  color:white; border:none; border-radius:14px;
+  padding:14px; font-family:'Fredoka One',cursive; font-size:1.1rem;
+  cursor:pointer; width:100%; transition:all 0.2s; letter-spacing:1px;
+}
+.donate-btn:hover { transform:scale(1.02); filter:brightness(1.1); }
+
+/* ===== PROFILE SCREEN ===== */
+#profile-screen { background: radial-gradient(ellipse at top, #0a1a2e 0%, #0f0f1a 100%); overflow-y:auto; }
+.profile-content { flex:1; overflow-y:auto; padding:20px; }
+.profile-hero {
+  background:linear-gradient(135deg,#1a2a5e,#2a1a5e);
+  border-radius:24px; padding:30px; text-align:center; margin-bottom:20px;
+  border:1px solid rgba(78,205,196,0.2); position:relative; overflow:hidden;
+}
+.profile-hero::before {
+  content:'🦆'; position:absolute; font-size:8rem; opacity:0.05;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+}
+.profile-duck-icon {
+  width:90px; height:90px; border-radius:50%;
+  background:linear-gradient(135deg,var(--yellow),var(--orange));
+  display:flex; align-items:center; justify-content:center;
+  font-size:3rem; margin:0 auto 14px; border:4px solid white;
+  box-shadow:0 8px 30px rgba(255,217,61,0.4);
+}
+.profile-name { font-family:'Fredoka One',cursive; font-size:1.6rem; margin-bottom:4px; }
+.profile-level { color:var(--blue); font-weight:700; margin-bottom:16px; }
+.profile-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.profile-stat { background:rgba(255,255,255,0.06); border-radius:14px; padding:14px; text-align:center; }
+.profile-stat-num { font-family:'Fredoka One',cursive; font-size:1.6rem; color:var(--yellow); }
+.profile-stat-label { font-size:0.75rem; color:var(--muted); font-weight:700; }
+
+.achievements { margin-bottom:20px; }
+.achieve-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.achieve-item {
+  background:var(--card); border-radius:14px; padding:14px;
+  text-align:center; border:1px solid rgba(255,255,255,0.06); transition:all 0.2s;
+}
+.achieve-item.unlocked { border-color:var(--yellow); background:rgba(255,217,61,0.08); }
+.achieve-item .achieve-icon { font-size:1.8rem; margin-bottom:6px; }
+.achieve-item .achieve-name { font-size:0.75rem; font-weight:700; }
+.achieve-item:not(.unlocked) { opacity:0.4; }
+
+.copyright-footer {
+  background:rgba(255,255,255,0.03); border-radius:16px; padding:20px;
+  text-align:center; color:var(--muted); font-size:0.8rem;
+  border:1px solid rgba(255,255,255,0.06); line-height:1.7;
+}
+.copyright-footer strong { color:var(--blue); }
+
+/* ===== LESSON LIST SCREEN ===== */
+#lessons-screen { background: radial-gradient(ellipse at top, #0a1a0a 0%, #0f0f1a 100%); }
+.lessons-content { flex:1; overflow-y:auto; padding:20px; }
+.lessons-list { display:flex; flex-direction:column; gap:10px; }
+.lesson-item {
+  background:var(--card); border-radius:16px; padding:16px 18px;
+  display:flex; align-items:center; gap:14px; cursor:pointer;
+  border:2px solid transparent; transition:all 0.2s;
+}
+.lesson-item:hover { border-color:var(--blue); transform:translateX(4px); }
+.lesson-item.locked { opacity:0.5; cursor:not-allowed; }
+.lesson-num-badge {
+  width:40px; height:40px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',cursive; font-size:0.9rem; flex-shrink:0;
+}
+.lesson-num-badge.done { background:var(--green); }
+.lesson-num-badge.current { background:var(--blue); animation:pulse 1.5s ease infinite; }
+.lesson-num-badge.locked-badge { background:rgba(255,255,255,0.1); }
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(78,205,196,0.4)} 50%{box-shadow:0 0 0 10px rgba(78,205,196,0)} }
+.lesson-info { flex:1; }
+.lesson-title { font-weight:800; margin-bottom:2px; font-size:0.95rem; }
+.lesson-meta { font-size:0.8rem; color:var(--muted); }
+.lesson-stars { color:var(--yellow); font-size:0.85rem; }
+
+/* overlay */
+.overlay { display:none; position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,0.6); z-index:500; backdrop-filter:blur(4px); }
+.overlay.active { display:block; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:3px; }
+
+/* Lang flag overlay on lessons */
+.current-lang-badge {
+  position:fixed; bottom:80px; right:16px; z-index:200;
+  background:var(--card); border:2px solid var(--yellow);
+  border-radius:50%; width:44px; height:44px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.4);
+  transition:all 0.2s;
+}
+.current-lang-badge:hover { transform:scale(1.1); }
+
+/* Confetti */
+.confetti-piece {
+  position:fixed; width:10px; height:10px; border-radius:2px;
+  pointer-events:none; z-index:9999;
+  animation:confettiFall 1.5s ease-in forwards;
+}
+@keyframes confettiFall {
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-bubbles">
+  <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  <div class="bubble"></div><div class="bubble"></div>
+</div>
+
+<!-- ===== LANGUAGE SCREEN ===== -->
+<div class="screen active" id="lang-screen">
+  <div class="duck-big">🦆</div>
+  <div class="lang-title">Duck App</div>
+  <div class="lang-sub" id="lang-sub-text">Choose your language / ជ្រើសរើសភាសា</div>
+  <div class="lang-grid">
+    <button class="lang-btn" onclick="selectLang('km')"><span class="flag">🇰🇭</span><span>ភាសាខ្មែរ</span><span class="lang-name">Khmer</span></button>
+    <button class="lang-btn" onclick="selectLang('vi')"><span class="flag">🇻🇳</span><span>Tiếng Việt</span><span class="lang-name">Vietnamese</span></button>
+    <button class="lang-btn" onclick="selectLang('lo')"><span class="flag">🇱🇦</span><span>ພາສາລາວ</span><span class="lang-name">Lao</span></button>
+    <button class="lang-btn" onclick="selectLang('en')"><span class="flag">🇺🇸</span><span>English</span><span class="lang-name">English</span></button>
+    <button class="lang-btn" onclick="selectLang('zh')"><span class="flag">🇨🇳</span><span>中文</span><span class="lang-name">Chinese</span></button>
+    <button class="lang-btn" onclick="selectLang('ko')"><span class="flag">🇰🇷</span><span>한국어</span><span class="lang-name">Korean</span></button>
+    <button class="lang-btn" onclick="selectLang('ja')"><span class="flag">🇯🇵</span><span>日本語</span><span class="lang-name">Japanese</span></button>
+  </div>
+</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen" id="home-screen">
+  <div class="top-bar">
+    <div class="top-logo">🦆 Duck</div>
+    <div class="top-stats">
+      <div class="stat-chip stars">⭐ <span id="total-stars">0</span></div>
+      <div class="stat-chip level">🏆 <span id="user-level">Lv.1</span></div>
+      <div class="profile-avatar" onclick="showScreen('profile-screen')">🦆</div>
+    </div>
+  </div>
+
+  <div class="home-content">
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2 id="hero-title">Learn to Code!</h2>
+        <p id="hero-desc">Play, learn & become a coding duck master!</p>
+        <button class="hero-btn" onclick="showScreen('lessons-screen')" id="hero-btn-text">Start Learning</button>
+      </div>
+      <div class="hero-duck">🦆</div>
+    </div>
+
+    <div class="section-title" id="games-label">🎮 Games</div>
+    <div class="games-grid">
+      <div class="game-card html" onclick="startGame('html')">
+        <div class="game-icon">🌐</div>
+        <div class="game-title">HTML</div>
+        <div class="game-desc" id="html-desc">Build web pages</div>
+        <div class="game-progress"><div class="game-progress-fill"></div></div>
+      </div>
+      <div class="game-card css" onclick="startGame('css')">
+        <div class="game-icon">🎨</div>
+        <div class="game-title">CSS</div>
+        <div class="game-desc" id="css-desc">Style the world</div>
+        <div class="game-progress"><div class="game-progress-fill"></div></div>
+      </div>
+      <div class="game-card cpp" onclick="startGame('cpp')">
+        <div class="game-icon">⚙️</div>
+        <div class="game-title">C++</div>
+        <div class="game-desc" id="cpp-desc">Power programming</div>
+        <div class="game-progress"><div class="game-progress-fill"></div></div>
+      </div>
+      <div class="game-card quiz" onclick="showScreen('editor-screen')">
+        <div class="game-icon">✍️</div>
+        <div class="game-title" id="practice-label">Practice</div>
+        <div class="game-desc" id="practice-desc">Write real code</div>
+        <div class="game-progress"><div class="game-progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title" id="lessons-nav-label">📚 Lessons</div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('home-screen')"><div class="nav-icon">🏠</div><span id="nav-home">Home</span></div>
+    <div class="nav-item" onclick="showScreen('lessons-screen')"><div class="nav-icon">📚</div><span id="nav-learn">Learn</span></div>
+    <div class="nav-item" onclick="showScreen('editor-screen')"><div class="nav-icon">💻</div><span id="nav-code">Code</span></div>
+    <div class="nav-item" onclick="showScreen('support-screen')"><div class="nav-icon">💜</div><span id="nav-support">Support</span></div>
+    <div class="nav-item" onclick="showScreen('profile-screen')"><div class="nav-icon">🦆</div><span id="nav-profile">Profile</span></div>
+  </div>
+</div>
+
+<!-- ===== LESSONS SCREEN ===== -->
+<div class="screen" id="lessons-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="showScreen('home-screen')">← <span id="back-home-text">Home</span></button>
+    <div class="game-header-info">
+      <div class="game-header-title" id="lessons-screen-title">📚 All Lessons</div>
+    </div>
+  </div>
+  <div class="lessons-content">
+    <div class="lessons-list" id="lessons-list"></div>
+  </div>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div class="screen" id="game-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="showScreen('home-screen')">← <span id="back-home2">Home</span></button>
+    <div class="game-header-info">
+      <div class="game-header-title" id="game-screen-title">HTML Game</div>
+      <div class="lesson-progress">
+        <div class="lesson-bar"><div class="lesson-bar-fill" id="lesson-bar-fill" style="width:0%"></div></div>
+        <div class="lesson-num" id="lesson-num-text">1/10</div>
+      </div>
+    </div>
+    <div class="hearts" id="hearts-display">❤️❤️❤️</div>
+  </div>
+  <div class="game-content" id="game-content"></div>
+</div>
+
+<!-- ===== CODE EDITOR SCREEN ===== -->
+<div class="screen" id="editor-screen">
+  <div class="editor-header">
+    <button class="back-btn" onclick="showScreen('home-screen')">← <span id="back-home3">Home</span></button>
+    <div class="game-header-info">
+      <div class="game-header-title" id="editor-title">💻 Code Practice</div>
+    </div>
+  </div>
+  <div class="editor-content">
+    <div>
+      <div class="editor-label" id="challenge-label">Challenge</div>
+      <div class="question-card" style="padding:16px;">
+        <span class="duck-mascot">🦆</span>
+        <div class="question-text" id="editor-challenge">Write an HTML page with a heading that says "Hello Duck!" and a paragraph below it.</div>
+      </div>
+    </div>
+    <div>
+      <div class="editor-label" id="code-here-label">Write Your Code</div>
+      <textarea class="code-textarea" id="user-code" placeholder="&lt;html&gt;&#10;  &lt;body&gt;&#10;    ...&#10;  &lt;/body&gt;&#10;&lt;/html&gt;"></textarea>
+    </div>
+    <button class="run-btn" onclick="runCode()" id="run-btn-text">▶ Run & Check</button>
+    <div>
+      <div class="editor-label" id="accuracy-label">Accuracy</div>
+      <div class="accuracy-bar-wrap">
+        <div class="accuracy-bar-fill" id="accuracy-fill" style="width:0%;background:var(--green)">
+          <span id="accuracy-pct">0%</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="editor-label" id="preview-label">Preview</div>
+      <div class="preview-frame">
+        <iframe id="preview-iframe" sandbox="allow-scripts"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUPPORT SCREEN ===== -->
+<div class="screen" id="support-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="showScreen('home-screen')">← <span id="back-home4">Home</span></button>
+    <div class="game-header-info">
+      <div class="game-header-title" id="support-screen-title">💜 Support Us</div>
+    </div>
+  </div>
+  <div class="support-content">
+    <div class="support-card">
+      <div class="support-title">💜 <span id="support-main-title">Support Duck App</span></div>
+      <div class="support-desc" id="support-desc-text">
+        Duck App is free for everyone. If you find it helpful in your coding journey, please consider supporting us to keep developing new lessons and features for learners everywhere!
+      </div>
+      <div class="qr-box">
+        <img src="/mnt/user-data/uploads/1000002078.jpg" alt="KHQR Payment" style="width:180px;height:auto;" onerror="this.style.display='none';document.getElementById('qr-fallback').style.display='block'">
+        <div id="qr-fallback" style="display:none;width:180px;height:180px;background:#f0f0f0;border-radius:8px;display:none;align-items:center;justify-content:center;color:#333;font-size:0.8rem;text-align:center;padding:10px;">KHQR<br>KOEUT SOEUN</div>
+      </div>
+      <div style="color:var(--muted);font-size:0.85rem;margin-bottom:12px;" id="khqr-name-text">📱 KHQR - KOEUT SOEUN</div>
+      <div class="editor-label" id="amount-label">Choose Amount ($)</div>
+      <div class="amount-chips">
+        <div class="amount-chip" onclick="selectAmount(1)">$1</div>
+        <div class="amount-chip" onclick="selectAmount(2)">$2</div>
+        <div class="amount-chip" onclick="selectAmount(5)">$5</div>
+        <div class="amount-chip" onclick="selectAmount(10)">$10</div>
+      </div>
+      <input class="donate-input" type="number" id="donate-amount" placeholder="$0.00" min="0.5" step="0.5">
+      <button class="donate-btn" id="donate-btn-text">💜 Support Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROFILE SCREEN ===== -->
+<div class="screen" id="profile-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="showScreen('home-screen')">← <span id="back-home5">Home</span></button>
+    <div class="game-header-info">
+      <div class="game-header-title" id="profile-screen-title">🦆 My Profile</div>
+    </div>
+  </div>
+  <div class="profile-content">
+    <div class="profile-hero">
+      <div class="profile-duck-icon">🦆</div>
+      <div class="profile-name" id="profile-username">Duck Learner</div>
+      <div class="profile-level" id="profile-level-text">Level 1 • Beginner</div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-num" id="p-stars">0</div><div class="profile-stat-label" id="p-stars-label">Stars</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" id="p-lessons">0</div><div class="profile-stat-label" id="p-lessons-label">Lessons</div></div>
+        <div class="profile-stat"><div class="profile-stat-num" id="p-streak">1</div><div class="profile-stat-label" id="p-streak-label">Day Streak</div></div>
+      </div>
+    </div>
+
+    <div class="achievements">
+      <div class="section-title" id="achievements-title">🏅 Achievements</div>
+      <div class="achieve-grid">
+        <div class="achieve-item unlocked"><div class="achieve-icon">🦆</div><div class="achieve-name" id="ach1">First Duck</div></div>
+        <div class="achieve-item" id="ach2-item"><div class="achieve-icon">⭐</div><div class="achieve-name" id="ach2">10 Stars</div></div>
+        <div class="achieve-item" id="ach3-item"><div class="achieve-icon">🔥</div><div class="achieve-name" id="ach3">On Fire</div></div>
+        <div class="achieve-item" id="ach4-item"><div class="achieve-icon">🌐</div><div class="achieve-name" id="ach4">HTML Pro</div></div>
+        <div class="achieve-item" id="ach5-item"><div class="achieve-icon">🎨</div><div class="achieve-name" id="ach5">CSS Master</div></div>
+        <div class="achieve-item" id="ach6-item"><div class="achieve-icon">⚙️</div><div class="achieve-name" id="ach6">C++ Hero</div></div>
+      </div>
+    </div>
+
+    <div class="copyright-footer">
+      <div style="font-size:1.5rem;margin-bottom:8px;">🦆</div>
+      <strong>Duck App</strong><br>
+      <span id="copyright-text">Copyright © Vutha Stapana 2026</span><br>
+      <span id="info-text" style="margin-top:6px;display:block;">
+        Want to start coding? Duck App is here for you! 🎉
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Stars Popup -->
+<div id="stars-popup" class="stars-popup" style="display:none;">
+  <div style="font-size:2rem;">🦆</div>
+  <h2 id="popup-title">Amazing!</h2>
+  <div class="stars-row" id="popup-stars"></div>
+  <div id="popup-score" style="color:var(--muted);margin-top:4px;font-size:0.9rem;"></div>
+  <button class="popup-close" onclick="closePopup()" id="popup-close-btn">Continue</button>
+</div>
+<div class="overlay" id="overlay" onclick="closePopup()"></div>
+
+<div class="current-lang-badge" id="lang-badge" onclick="showScreen('lang-screen')" style="display:none;">🇰🇭</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  lang: 'km',
+  stars: 0,
+  level: 1,
+  lessonsCompleted: 0,
+  currentGame: 'html',
+  currentQ: 0,
+  hearts: 3,
+  maxHearts: 3,
+};
+
+// ===== TRANSLATIONS =====
+const T = {
+  km: {
+    heroTitle: 'រៀនសរសេរកូដ!',
+    heroDesc: 'លេង, រៀន & ក្លាយជាអ្នកសរសេរកូដ!',
+    heroBtn: 'ចាប់ផ្តើមរៀន',
+    gamesLabel: '🎮 ហ្គេម',
+    htmlDesc: 'បង្កើតគេហទំព័រ',
+    cssDesc: 'តុបតែងពិភពលោក',
+    cppDesc: 'ការសរសេរកូដខ្លាំង',
+    practiceLabel: 'អនុវត្ត',
+    practiceDesc: 'សរសេរកូដពិត',
+    lessonsNavLabel: '📚 មេរៀន',
+    navHome: 'ផ្ទះ',
+    navLearn: 'រៀន',
+    navCode: 'កូដ',
+    navSupport: 'គាំទ្រ',
+    navProfile: 'គណនី',
+    backHome: 'ផ្ទះ',
+    lessonsTitle: '📚 មេរៀនទាំងអស់',
+    editorTitle: '💻 អនុវត្តកូដ',
+    challengeLabel: 'លំហាត់',
+    codeHereLabel: 'សរសេរកូដរបស់អ្នក',
+    runBtn: '▶ រត់ & ពិនិត្យ',
+    accuracyLabel: 'ភាពត្រឹមត្រូវ',
+    previewLabel: 'មើលលទ្ធផល',
+    supportTitle: '💜 គាំទ្រ Duck App',
+    supportDesc: 'Duck App ឥតគិតថ្លៃ។ បើអ្នកពេញចិត្ត សូមជួយគាំទ្រដើម្បីបន្តអភិវឌ្ឍ!',
+    amountLabel: 'ជ្រើសចំនួនទឹកប្រាក់ ($)',
+    donateBtn: '💜 គាំទ្រឥឡូវ',
+    profileTitle: '🦆 គណនីខ្ញុំ',
+    starsLabel: 'ផ្កាយ',
+    lessonsLabel: 'មេរៀន',
+    streakLabel: 'ថ្ងៃជាប់',
+    achievementsTitle: '🏅 សមិទ្ធផល',
+    ach1: 'ទា ដំបូង',
+    ach2: 'ផ្កាយ 10',
+    ach3: 'ឆេះ!',
+    ach4: 'HTML ខ្លាំង',
+    ach5: 'CSS ជំនាញ',
+    ach6: 'C++ វីរៈ',
+    copyrightText: 'រក្សាសិទ្ធិ © វុត្ថា ស្ថាបនា 2026',
+    infoText: 'ចង់រៀនសរសេរកូដ? Duck App នៅទីនេះ! 🎉',
+    correctText: 'ត្រូវហើយ!',
+    wrongText: 'ខុសហើយ',
+    continueBtn: 'បន្ត',
+    levelUpText: 'ឡើងកម្រិត!',
+    popupClose: 'បន្ត',
+    lessonComplete: 'មេរៀនចប់!',
+    editorChallenge: 'សរសេរទំព័រ HTML មានក្បាលដែលនិយាយ "Hello Duck!" និងមានកថាខណ្ឌ ខាងក្រោម។',
+    khqrName: '📱 KHQR - គឺអ ស្ហ',
+    supportScreenTitle: '💜 គាំទ្រ',
+    profileScreenTitle: '🦆 គណនី',
+  },
+  vi: {
+    heroTitle: 'Học Lập Trình!',
+    heroDesc: 'Chơi, học & trở thành Duck coder!',
+    heroBtn: 'Bắt Đầu Học',
+    gamesLabel: '🎮 Trò Chơi',
+    htmlDesc: 'Xây dựng trang web',
+    cssDesc: 'Trang trí thế giới',
+    cppDesc: 'Lập trình mạnh mẽ',
+    practiceLabel: 'Thực Hành',
+    practiceDesc: 'Viết code thật',
+    lessonsNavLabel: '📚 Bài Học',
+    navHome: 'Trang Chủ',
+    navLearn: 'Học',
+    navCode: 'Code',
+    navSupport: 'Ủng Hộ',
+    navProfile: 'Hồ Sơ',
+    backHome: 'Trang Chủ',
+    lessonsTitle: '📚 Tất Cả Bài Học',
+    editorTitle: '💻 Thực Hành Code',
+    challengeLabel: 'Thử Thách',
+    codeHereLabel: 'Viết Code Của Bạn',
+    runBtn: '▶ Chạy & Kiểm Tra',
+    accuracyLabel: 'Độ Chính Xác',
+    previewLabel: 'Xem Trước',
+    supportTitle: '💜 Ủng Hộ Duck App',
+    supportDesc: 'Duck App miễn phí. Nếu bạn thấy hữu ích, hãy ủng hộ để tiếp tục phát triển!',
+    amountLabel: 'Chọn Số Tiền ($)',
+    donateBtn: '💜 Ủng Hộ Ngay',
+    profileTitle: '🦆 Hồ Sơ',
+    starsLabel: 'Sao',
+    lessonsLabel: 'Bài Học',
+    streakLabel: 'Ngày Liên Tiếp',
+    achievementsTitle: '🏅 Thành Tích',
+    ach1: 'Vịt Đầu Tiên',
+    ach2: '10 Sao',
+    ach3: 'Bốc Lửa!',
+    ach4: 'HTML Pro',
+    ach5: 'CSS Master',
+    ach6: 'C++ Hero',
+    copyrightText: 'Bản quyền © Vutha Stapana 2026',
+    infoText: 'Muốn học code? Duck App ở đây! 🎉',
+    correctText: 'Chính Xác!',
+    wrongText: 'Sai Rồi',
+    continueBtn: 'Tiếp Tục',
+    levelUpText: 'Lên Cấp!',
+    popupClose: 'Tiếp Tục',
+    lessonComplete: 'Hoàn Thành Bài!',
+    editorChallenge: 'Viết trang HTML có tiêu đề "Hello Duck!" và một đoạn văn bên dưới.',
+    khqrName: '📱 KHQR - Koeut Soeun',
+    supportScreenTitle: '💜 Ủng Hộ',
+    profileScreenTitle: '🦆 Hồ Sơ',
+  },
+  lo: {
+    heroTitle: 'ຮຽນຂຽນໂຄດ!',
+    heroDesc: 'ຫຼິ້ນ, ຮຽນ & ກາຍເປັນໂຄດເດີ!',
+    heroBtn: 'ເລີ່ມຮຽນ',
+    gamesLabel: '🎮 ເກມ',
+    htmlDesc: 'ສ້າງເວັບໄຊ',
+    cssDesc: 'ຕົກແຕ່ງໂລກ',
+    cppDesc: 'ການຂຽນໂຄດທີ່ເຂັ້ມແຂງ',
+    practiceLabel: 'ຝຶກຫັດ',
+    practiceDesc: 'ຂຽນໂຄດຈິງ',
+    lessonsNavLabel: '📚 ບົດຮຽນ',
+    navHome: 'ໜ້າຫຼັກ',
+    navLearn: 'ຮຽນ',
+    navCode: 'ໂຄດ',
+    navSupport: 'ສະໜັບສະໜູນ',
+    navProfile: 'ໂປຣໄຟລ໌',
+    backHome: 'ໜ້າຫຼັກ',
+    lessonsTitle: '📚 ບົດຮຽນທັງໝົດ',
+    editorTitle: '💻 ຝຶກຂຽນໂຄດ',
+    challengeLabel: 'ສິ່ງທ້າທາຍ',
+    codeHereLabel: 'ຂຽນໂຄດຂອງທ່ານ',
+    runBtn: '▶ ລັນ & ກວດສອບ',
+    accuracyLabel: 'ຄວາມຖືກຕ້ອງ',
+    previewLabel: 'ເບິ່ງຕົວຢ່າງ',
+    supportTitle: '💜 ສະໜັບສະໜູນ Duck App',
+    supportDesc: 'Duck App ຟຣີ. ຖ້າທ່ານຮູ້ສຶກດີ, ຊ່ວຍສະໜັບສະໜູນ!',
+    amountLabel: 'ເລືອກຈຳນວນເງິນ ($)',
+    donateBtn: '💜 ສະໜັບສະໜູນດຽວນີ້',
+    profileTitle: '🦆 ໂປຣໄຟລ໌',
+    starsLabel: 'ດາວ',
+    lessonsLabel: 'ບົດຮຽນ',
+    streakLabel: 'ມື້ຕິດຕໍ່',
+    achievementsTitle: '🏅 ຜົນສຳເລັດ',
+    ach1: 'ເປັດຄົນທຳອິດ',
+    ach2: '10 ດາວ',
+    ach3: 'ຮ້ອນ!',
+    ach4: 'HTML ເກັ່ງ',
+    ach5: 'CSS ໂຕ',
+    ach6: 'C++ 영웅',
+    copyrightText: 'ລິຂະສິດ © Vutha Stapana 2026',
+    infoText: 'ຢາກຮຽນຂຽນໂຄດ? Duck App ຢູ່ນີ້! 🎉',
+    correctText: 'ຖືກຕ້ອງ!',
+    wrongText: 'ຜິດ',
+    continueBtn: 'ສືບຕໍ່',
+    levelUpText: 'ຂຶ້ນລະດັບ!',
+    popupClose: 'ສືບຕໍ່',
+    lessonComplete: 'ສຳເລັດບົດຮຽນ!',
+    editorChallenge: 'ຂຽນໜ້າ HTML ທີ່ມີຫົວຂໍ້ "Hello Duck!" ແລະ ວັກຂ້າງລຸ່ມ.',
+    khqrName: '📱 KHQR - Koeut Soeun',
+    supportScreenTitle: '💜 ສະໜັບສະໜູນ',
+    profileScreenTitle: '🦆 ໂປຣໄຟລ໌',
+  },
+  en: {
+    heroTitle: 'Learn to Code!',
+    heroDesc: 'Play, learn & become a coding duck master!',
+    heroBtn: 'Start Learning',
+    gamesLabel: '🎮 Games',
+    htmlDesc: 'Build web pages',
+    cssDesc: 'Style the world',
+    cppDesc: 'Power programming',
+    practiceLabel: 'Practice',
+    practiceDesc: 'Write real code',
+    lessonsNavLabel: '📚 Lessons',
+    navHome: 'Home',
+    navLearn: 'Learn',
+    navCode: 'Code',
+    navSupport: 'Support',
+    navProfile: 'Profile',
+    backHome: 'Home',
+    lessonsTitle: '📚 All Lessons',
+    editorTitle: '💻 Code Practice',
+    challengeLabel: 'Challenge',
+    codeHereLabel: 'Write Your Code',
+    runBtn: '▶ Run & Check',
+    accuracyLabel: 'Accuracy',
+    previewLabel: 'Preview',
+    supportTitle: '💜 Support Duck App',
+    supportDesc: 'Duck App is free for everyone. If you find it helpful, please support us to keep growing!',
+    amountLabel: 'Choose Amount ($)',
+    donateBtn: '💜 Support Now',
+    profileTitle: '🦆 My Profile',
+    starsLabel: 'Stars',
+    lessonsLabel: 'Lessons',
+    streakLabel: 'Day Streak',
+    achievementsTitle: '🏅 Achievements',
+    ach1: 'First Duck',
+    ach2: '10 Stars',
+    ach3: 'On Fire!',
+    ach4: 'HTML Pro',
+    ach5: 'CSS Master',
+    ach6: 'C++ Hero',
+    copyrightText: 'Copyright © Vutha Stapana 2026',
+    infoText: 'Want to start coding? Duck App is here for you! 🎉',
+    correctText: 'Correct!',
+    wrongText: 'Wrong',
+    continueBtn: 'Continue',
+    levelUpText: 'Level Up!',
+    popupClose: 'Continue',
+    lessonComplete: 'Lesson Complete!',
+    editorChallenge: 'Write an HTML page with a heading that says "Hello Duck!" and a paragraph below it.',
+    khqrName: '📱 KHQR - Koeut Soeun',
+    supportScreenTitle: '💜 Support',
+    profileScreenTitle: '🦆 Profile',
+  },
+  zh: {
+    heroTitle: '学习编程！',
+    heroDesc: '玩耍、学习，成为编程鸭子大师！',
+    heroBtn: '开始学习',
+    gamesLabel: '🎮 游戏',
+    htmlDesc: '构建网页',
+    cssDesc: '美化世界',
+    cppDesc: '强力编程',
+    practiceLabel: '练习',
+    practiceDesc: '编写真实代码',
+    lessonsNavLabel: '📚 课程',
+    navHome: '主页',
+    navLearn: '学习',
+    navCode: '代码',
+    navSupport: '支持',
+    navProfile: '我的',
+    backHome: '主页',
+    lessonsTitle: '📚 所有课程',
+    editorTitle: '💻 代码练习',
+    challengeLabel: '挑战',
+    codeHereLabel: '写下你的代码',
+    runBtn: '▶ 运行 & 检查',
+    accuracyLabel: '准确率',
+    previewLabel: '预览',
+    supportTitle: '💜 支持 Duck App',
+    supportDesc: 'Duck App 完全免费。如果你觉得有帮助，请支持我们继续发展！',
+    amountLabel: '选择金额 ($)',
+    donateBtn: '💜 立即支持',
+    profileTitle: '🦆 我的资料',
+    starsLabel: '星星',
+    lessonsLabel: '课程',
+    streakLabel: '连续天数',
+    achievementsTitle: '🏅 成就',
+    ach1: '第一只鸭',
+    ach2: '10颗星',
+    ach3: '着火了！',
+    ach4: 'HTML高手',
+    ach5: 'CSS大师',
+    ach6: 'C++英雄',
+    copyrightText: '版权所有 © Vutha Stapana 2026',
+    infoText: '想学编程？Duck App 在这里！ 🎉',
+    correctText: '正确！',
+    wrongText: '错误',
+    continueBtn: '继续',
+    levelUpText: '升级！',
+    popupClose: '继续',
+    lessonComplete: '课程完成！',
+    editorChallenge: '写一个HTML页面，包含标题"Hello Duck!"和一个段落。',
+    khqrName: '📱 KHQR - Koeut Soeun',
+    supportScreenTitle: '💜 支持',
+    profileScreenTitle: '🦆 我的',
+  },
+  ko: {
+    heroTitle: '코딩을 배워요!',
+    heroDesc: '놀고, 배우고, 코딩 오리 마스터가 되세요!',
+    heroBtn: '학습 시작',
+    gamesLabel: '🎮 게임',
+    htmlDesc: '웹 페이지 만들기',
+    cssDesc: '세계를 꾸미자',
+    cppDesc: '강력한 프로그래밍',
+    practiceLabel: '연습',
+    practiceDesc: '실제 코드 작성',
+    lessonsNavLabel: '📚 레슨',
+    navHome: '홈',
+    navLearn: '배우기',
+    navCode: '코드',
+    navSupport: '지원',
+    navProfile: '프로필',
+    backHome: '홈',
+    lessonsTitle: '📚 모든 레슨',
+    editorTitle: '💻 코드 연습',
+    challengeLabel: '도전',
+    codeHereLabel: '코드 작성',
+    runBtn: '▶ 실행 & 확인',
+    accuracyLabel: '정확도',
+    previewLabel: '미리보기',
+    supportTitle: '💜 Duck App 지원',
+    supportDesc: 'Duck App은 무료입니다. 도움이 됐다면 지원해 주세요!',
+    amountLabel: '금액 선택 ($)',
+    donateBtn: '💜 지금 지원',
+    profileTitle: '🦆 내 프로필',
+    starsLabel: '별',
+    lessonsLabel: '레슨',
+    streakLabel: '연속 일수',
+    achievementsTitle: '🏅 업적',
+    ach1: '첫 오리',
+    ach2: '별 10개',
+    ach3: '불타오름!',
+    ach4: 'HTML 고수',
+    ach5: 'CSS 마스터',
+    ach6: 'C++ 영웅',
+    copyrightText: '저작권 © Vutha Stapana 2026',
+    infoText: '코딩 배우고 싶어요? Duck App이 여기 있어요! 🎉',
+    correctText: '정답!',
+    wrongText: '틀렸어요',
+    continueBtn: '계속',
+    levelUpText: '레벨 업!',
+    popupClose: '계속',
+    lessonComplete: '레슨 완료!',
+    editorChallenge: '"Hello Duck!"이라는 제목과 단락이 있는 HTML 페이지를 작성하세요.',
+    khqrName: '📱 KHQR - Koeut Soeun',
+    supportScreenTitle: '💜 지원',
+    profileScreenTitle: '🦆 프로필',
+  },
+  ja: {
+    heroTitle: 'コーディングを学ぼう！',
+    heroDesc: '遊んで、学んで、コーディングダックマスターになろう！',
+    heroBtn: '学習開始',
+    gamesLabel: '🎮 ゲーム',
+    htmlDesc: 'ウェブページを作る',
+    cssDesc: '世界をスタイリング',
+    cppDesc: '強力プログラミング',
+    practiceLabel: '練習',
+    practiceDesc: '実際のコードを書く',
+    lessonsNavLabel: '📚 レッスン',
+    navHome: 'ホーム',
+    navLearn: '学習',
+    navCode: 'コード',
+    navSupport: 'サポート',
+    navProfile: 'プロフィール',
+    backHome: 'ホーム',
+    lessonsTitle: '📚 全レッスン',
+    editorTitle: '💻 コード練習',
+    challengeLabel: 'チャレンジ',
+    codeHereLabel: 'コードを書く',
+    runBtn: '▶ 実行 & チェック',
+    accuracyLabel: '正確度',
+    previewLabel: 'プレビュー',
+    supportTitle: '💜 Duck App をサポート',
+    supportDesc: 'Duck Appは無料です。役立てたなら、ぜひサポートをお願いします！',
+    amountLabel: '金額を選択 ($)',
+    donateBtn: '💜 今すぐサポート',
+    profileTitle: '🦆 マイプロフィール',
+    starsLabel: '星',
+    lessonsLabel: 'レッスン',
+    streakLabel: '連続日数',
+    achievementsTitle: '🏅 実績',
+    ach1: '最初のダック',
+    ach2: '星10個',
+    ach3: '燃えてる！',
+    ach4: 'HTML プロ',
+    ach5: 'CSS マスター',
+    ach6: 'C++ ヒーロー',
+    copyrightText: '著作権 © Vutha Stapana 2026',
+    infoText: 'コードを書きたい？Duck Appがここにいる！ 🎉',
+    correctText: '正解！',
+    wrongText: '不正解',
+    continueBtn: '続ける',
+    levelUpText: 'レベルアップ！',
+    popupClose: '続ける',
+    lessonComplete: 'レッスン完了！',
+    editorChallenge: '「Hello Duck!」という見出しとその下の段落があるHTMLページを書いてください。',
+    khqrName: '📱 KHQR - Koeut Soeun',
+    supportScreenTitle: '💜 サポート',
+    profileScreenTitle: '🦆 プロフィール',
+  }
+};
+
+const FLAGS = { km:'🇰🇭', vi:'🇻🇳', lo:'🇱🇦', en:'🇺🇸', zh:'🇨🇳', ko:'🇰🇷', ja:'🇯🇵' };
+
+// ===== QUESTIONS =====
+const QUESTIONS = {
+  html: [
+    { q: 'Which tag creates a heading in HTML?', code: null, options: ['<h1>', '<head>', '<title>', '<p>'], correct: 0, explain: '<h1> to <h6> are heading tags in HTML.' },
+    { q: 'What does HTML stand for?', code: null, options: ['HyperText Markup Language', 'High Tech Modern Language', 'HyperText Making Lines', 'Home Tool Markup Language'], correct: 0, explain: 'HTML = HyperText Markup Language.' },
+    { q: 'Which tag makes text bold?', code: null, options: ['<bold>', '<b>', '<strong>', '<em>'], correct: 1, explain: '<b> and <strong> both make text bold.' },
+    { q: 'What does this code do?', code: `<span class="tag">&lt;a</span> <span class="attr">href</span>="https://example.com"<span class="tag">&gt;</span>Click<span class="tag">&lt;/a&gt;</span>`, options: ['Creates a link', 'Creates an image', 'Creates a button', 'Creates a form'], correct: 0, explain: '<a href="..."> creates a hyperlink.' },
+    { q: 'Which tag creates an unordered list?', code: null, options: ['<ol>', '<li>', '<ul>', '<list>'], correct: 2, explain: '<ul> creates an unordered (bullet) list.' },
+    { q: 'How do you add a comment in HTML?', code: null, options: ['// comment', '/* comment */', '<!-- comment -->', '# comment'], correct: 2, explain: 'HTML comments use <!-- and --> syntax.' },
+    { q: 'Which attribute specifies an image source?', code: `<span class="tag">&lt;img</span> <span class="attr">???</span>="duck.png"<span class="tag">&gt;</span>`, options: ['href', 'src', 'link', 'url'], correct: 1, explain: 'The src attribute specifies the image source path.' },
+    { q: 'What is the root element of an HTML page?', code: null, options: ['<head>', '<body>', '<html>', '<main>'], correct: 2, explain: '<html> is the root element wrapping all content.' },
+    { q: 'Which tag creates a paragraph?', code: null, options: ['<para>', '<p>', '<pg>', '<par>'], correct: 1, explain: '<p> creates a paragraph in HTML.' },
+    { q: 'What does the <br> tag do?', code: null, options: ['Bold text', 'Line break', 'Border', 'Background'], correct: 1, explain: '<br> inserts a line break without starting a new paragraph.' },
+  ],
+  css: [
+    { q: 'How do you change text color in CSS?', code: null, options: ['text-color: red;', 'color: red;', 'font-color: red;', 'text: red;'], correct: 1, explain: 'The color property sets text color in CSS.' },
+    { q: 'Which property sets the background color?', code: null, options: ['bg-color', 'back-color', 'background-color', 'bgcolor'], correct: 2, explain: 'background-color sets the element background color.' },
+    { q: 'What does this CSS do?', code: `<span class="attr">font-size</span>: <span class="num">24px</span>;`, options: ['Sets font weight', 'Sets font size', 'Sets font family', 'Sets text spacing'], correct: 1, explain: 'font-size sets the size of the text.' },
+    { q: 'How do you select an element by class in CSS?', code: null, options: ['#classname', '.classname', '*classname', '!classname'], correct: 1, explain: 'A dot (.) before the name selects by class.' },
+    { q: 'What does margin do?', code: null, options: ['Inner spacing', 'Outer spacing', 'Border width', 'Text indent'], correct: 1, explain: 'Margin creates space outside the element border.' },
+    { q: 'How do you center text?', code: null, options: ['text-align: middle', 'text-align: center', 'align: center', 'text: center'], correct: 1, explain: 'text-align: center centers the text horizontally.' },
+    { q: 'What does border-radius do?', code: null, options: ['Adds border', 'Rounds corners', 'Sets border color', 'Removes border'], correct: 1, explain: 'border-radius rounds the corners of an element.' },
+    { q: 'Which value makes an element invisible but keeps its space?', code: null, options: ['display: none', 'visibility: hidden', 'opacity: 0', 'hidden: true'], correct: 1, explain: 'visibility: hidden hides element but keeps space.' },
+    { q: 'How do you make text bold in CSS?', code: null, options: ['font-weight: bold', 'text-bold: true', 'font-style: bold', 'bold: true'], correct: 0, explain: 'font-weight: bold makes text bold.' },
+    { q: 'What is the correct syntax to select by ID?', code: null, options: ['.myId', '#myId', '*myId', '@myId'], correct: 1, explain: 'A hash (#) before the name selects by ID.' },
+  ],
+  cpp: [
+    { q: 'What is the correct way to print in C++?', code: null, options: ['print("Hello")', 'cout << "Hello"', 'printf("Hello")', 'Console.Write("Hello")'], correct: 1, explain: 'cout << is the standard output stream in C++.' },
+    { q: 'Which header includes cin and cout?', code: null, options: ['<stdio.h>', '<math.h>', '<iostream>', '<string.h>'], correct: 2, explain: '#include <iostream> gives access to cin and cout.' },
+    { q: 'What does this code output?', code: `<span class="kw">int</span> x = <span class="num">5</span>;\ncout << x + <span class="num">3</span>;`, options: ['5', '3', '8', 'x+3'], correct: 2, explain: '5 + 3 = 8, so cout prints 8.' },
+    { q: 'How do you declare an integer variable?', code: null, options: ['var x = 5', 'integer x = 5', 'int x = 5', 'num x = 5'], correct: 2, explain: 'In C++, int declares an integer variable.' },
+    { q: 'What is the correct way to start a C++ program?', code: null, options: ['void start()', 'int main()', 'begin main()', 'start program()'], correct: 1, explain: 'Every C++ program starts with int main().' },
+    { q: 'Which operator is used for equality check?', code: null, options: ['=', '===', '==', ':='], correct: 2, explain: '== checks if two values are equal in C++.' },
+    { q: 'What does this loop do?', code: `<span class="kw">for</span>(<span class="kw">int</span> i=<span class="num">0</span>; i<<span class="num">3</span>; i++) {}`, options: ['Runs 2 times', 'Runs 3 times', 'Runs 4 times', 'Never runs'], correct: 1, explain: 'Loop runs for i=0, i=1, i=2 — that is 3 times.' },
+    { q: 'How do you add a comment in C++?', code: null, options: ['<!-- comment -->', '# comment', '// comment', '** comment'], correct: 2, explain: '// starts a single-line comment in C++.' },
+    { q: 'What is a vector in C++?', code: null, options: ['A math concept only', 'A dynamic array', 'A fixed array', 'A string type'], correct: 1, explain: 'vector<T> is a dynamic resizable array in C++.' },
+    { q: 'Which keyword ends a loop immediately?', code: null, options: ['stop', 'end', 'break', 'exit'], correct: 2, explain: 'break exits the current loop immediately.' },
+  ]
+};
+
+// Build 100,000 lessons by repeating
+function getLessonTitle(index, lang) {
+  const topics = {
+    en: ['HTML Basics', 'CSS Styling', 'C++ Intro', 'Web Forms', 'CSS Flexbox', 'C++ Functions', 'HTML Tables', 'CSS Grid', 'C++ Classes', 'Debugging'],
+    km: ['HTML មូលដ្ឋាន', 'CSS រចនាបថ', 'C++ ណែនាំ', 'ទម្រង់បណ្ដាញ', 'CSS Flexbox', 'C++ មុខងារ', 'HTML តារាង', 'CSS Grid', 'C++ ថ្នាក់', 'កំហុស'],
+    vi: ['HTML Cơ Bản', 'CSS Kiểu Dáng', 'C++ Giới Thiệu', 'Biểu Mẫu Web', 'CSS Flexbox', 'Hàm C++', 'Bảng HTML', 'CSS Grid', 'Lớp C++', 'Debug'],
+    lo: ['HTML ພື້ນຖານ', 'CSS ຮູບແບບ', 'C++ ແນະນຳ', 'ແບບຟອມ', 'CSS Flexbox', 'C++ ຟັງຊັ່ນ', 'ຕາຕະລາງ HTML', 'CSS Grid', 'C++ ຄລາສ', 'ດີບັກ'],
+    zh: ['HTML基础', 'CSS样式', 'C++入门', 'Web表单', 'CSS弹性盒', 'C++函数', 'HTML表格', 'CSS网格', 'C++类', '调试'],
+    ko: ['HTML 기초', 'CSS 스타일링', 'C++ 입문', '웹 폼', 'CSS 플렉스박스', 'C++ 함수', 'HTML 테이블', 'CSS 그리드', 'C++ 클래스', '디버깅'],
+    ja: ['HTML基礎', 'CSSスタイル', 'C++入門', 'Webフォーム', 'CSSフレックス', 'C++関数', 'HTMLテーブル', 'CSSグリッド', 'C++クラス', 'デバッグ'],
+  };
+  const t = topics[lang] || topics['en'];
+  const base = t[index % t.length];
+  const num = Math.floor(index / t.length) + 1;
+  return `${base} ${num > 1 ? num : ''}`.trim();
+}
+
+let currentScreen = 'lang-screen';
+let questionIndex = 0;
+let currentQuestions = [];
+let hearts = 3;
+let pendingStars = 0;
+let feedbackShown = false;
+
+function selectLang(lang) {
+  state.lang = lang;
+  document.getElementById('lang-badge').textContent = FLAGS[lang];
+  document.getElementById('lang-badge').style.display = 'flex';
+  applyTranslations();
+  buildLessonsList();
+  showScreen('home-screen');
+}
+
+function applyTranslations() {
+  const l = state.lang;
+  const t = T[l] || T['en'];
+  const ids = {
+    'hero-title': t.heroTitle,
+    'hero-desc': t.heroDesc,
+    'hero-btn-text': t.heroBtn,
+    'games-label': t.gamesLabel,
+    'html-desc': t.htmlDesc,
+    'css-desc': t.cssDesc,
+    'cpp-desc': t.cppDesc,
+    'practice-label': t.practiceLabel,
+    'practice-desc': t.practiceDesc,
+    'lessons-nav-label': t.lessonsNavLabel,
+    'nav-home': t.navHome,
+    'nav-learn': t.navLearn,
+    'nav-code': t.navCode,
+    'nav-support': t.navSupport,
+    'nav-profile': t.navProfile,
+    'back-home-text': t.backHome,
+    'back-home2': t.backHome,
+    'back-home3': t.backHome,
+    'back-home4': t.backHome,
+    'back-home5': t.backHome,
+    'lessons-screen-title': t.lessonsTitle,
+    'editor-title': t.editorTitle,
+    'challenge-label': t.challengeLabel,
+    'code-here-label': t.codeHereLabel,
+    'run-btn-text': t.runBtn,
+    'accuracy-label': t.accuracyLabel,
+    'preview-label': t.previewLabel,
+    'support-main-title': t.supportTitle,
+    'support-desc-text': t.supportDesc,
+    'amount-label': t.amountLabel,
+    'donate-btn-text': t.donateBtn,
+    'support-screen-title': t.supportScreenTitle,
+    'profile-screen-title': t.profileScreenTitle,
+    'p-stars-label': t.starsLabel,
+    'p-lessons-label': t.lessonsLabel,
+    'p-streak-label': t.streakLabel,
+    'achievements-title': t.achievementsTitle,
+    'ach1': t.ach1,
+    'ach2': t.ach2,
+    'ach3': t.ach3,
+    'ach4': t.ach4,
+    'ach5': t.ach5,
+    'ach6': t.ach6,
+    'copyright-text': t.copyrightText,
+    'info-text': t.infoText,
+    'editor-challenge': t.editorChallenge,
+    'khqr-name-text': t.khqrName,
+    'popup-close-btn': t.popupClose,
+    'game-screen-title': t.heroTitle,
+  };
+  for (const [id, val] of Object.entries(ids)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+  updateProfileScreen();
+}
+
+function buildLessonsList() {
+  const l = state.lang;
+  const list = document.getElementById('lessons-list');
+  list.innerHTML = '';
+  const total = 100000;
+  const shown = Math.min(total, 50);
+  for (let i = 0; i < shown; i++) {
+    const done = i < state.lessonsCompleted;
+    const current = i === state.lessonsCompleted;
+    const locked = i > state.lessonsCompleted;
+    const stars = done ? Math.floor(Math.random()*3)+3 : 0;
+    const starStr = done ? '⭐'.repeat(Math.min(stars,5)) : '';
+    const div = document.createElement('div');
+    div.className = `lesson-item${locked ? ' locked' : ''}`;
+    div.innerHTML = `
+      <div class="lesson-num-badge ${done?'done':current?'current':'locked-badge'}">${done?'✓':i+1}</div>
+      <div class="lesson-info">
+        <div class="lesson-title">${getLessonTitle(i, l)}</div>
+        <div class="lesson-meta">${done ? starStr : (locked ? '🔒' : '▶ ' + (l==='km'?'ចាប់ផ្តើម':l==='vi'?'Bắt đầu':l==='lo'?'ເລີ່ມ':l==='zh'?'开始':l==='ko'?'시작':l==='ja'?'開始':'Start'))}</div>
+      </div>
+      <div class="lesson-stars">${done ? '✓' : (current ? '▶' : '')}</div>
+    `;
+    if (!locked) div.onclick = () => startGameLesson(i);
+    list.appendChild(div);
+  }
+  // Show count
+  const info = document.createElement('div');
+  info.style.cssText = 'text-align:center;color:var(--muted);padding:16px;font-size:0.85rem;';
+  info.textContent = `... 100,000 lessons total`;
+  list.appendChild(info);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = { 'home-screen':0, 'lessons-screen':1, 'editor-screen':2, 'support-screen':3, 'profile-screen':4 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[id] !== undefined) navItems[navMap[id]]?.classList.add('active');
+  if (id === 'profile-screen') updateProfileScreen();
+}
+
+function updateProfileScreen() {
+  const t = T[state.lang] || T['en'];
+  document.getElementById('p-stars').textContent = state.stars;
+  document.getElementById('p-lessons').textContent = state.lessonsCompleted;
+  document.getElementById('total-stars').textContent = state.stars;
+  const lvl = Math.floor(state.lessonsCompleted / 5) + 1;
+  state.level = lvl;
+  document.getElementById('user-level').textContent = `Lv.${lvl}`;
+  document.getElementById('profile-level-text').textContent = `Level ${lvl}`;
+  if (state.stars >= 10) document.getElementById('ach2-item')?.classList.add('unlocked');
+  if (state.lessonsCompleted >= 3) document.getElementById('ach3-item')?.classList.add('unlocked');
+}
+
+function startGame(type) {
+  state.currentGame = type;
+  currentQuestions = [...QUESTIONS[type]];
+  questionIndex = 0;
+  hearts = 3;
+  feedbackShown = false;
+  showScreen('game-screen');
+  const t = T[state.lang] || T['en'];
+  document.getElementById('game-screen-title').textContent = `${type.toUpperCase()} Game 🦆`;
+  renderQuestion();
+}
+
+function startGameLesson(index) {
+  const types = ['html','css','cpp'];
+  startGame(types[index % 3]);
+}
+
+function renderQuestion() {
+  const content = document.getElementById('game-content');
+  const total = currentQuestions.length;
+  const pct = Math.round((questionIndex / total) * 100);
+  document.getElementById('lesson-bar-fill').style.width = pct + '%';
+  document.getElementById('lesson-num-text').textContent = `${questionIndex+1}/${total}`;
+  document.getElementById('hearts-display').innerHTML = '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, state.maxHearts - hearts));
+  feedbackShown = false;
+
+  if (questionIndex >= total) {
+    showLessonComplete();
+    return;
+  }
+
+  const q = currentQuestions[questionIndex];
+  const letters = ['A','B','C','D'];
+  const optBtns = q.options.map((opt, i) => `
+    <button class="option-btn" onclick="answer(${i})" id="opt-${i}">
+      <div class="option-letter">${letters[i]}</div>
+      ${opt}
+    </button>
+  `).join('');
+
+  const t = T[state.lang] || T['en'];
+
+  content.innerHTML = `
+    <div class="question-card">
+      <span class="duck-mascot">🦆</span>
+      <div class="question-text">${q.q}</div>
+      ${q.code ? `<div class="code-block">${q.code}</div>` : ''}
+      <div class="options-grid">${optBtns}</div>
+    </div>
+  `;
+}
+
+function answer(index) {
+  if (feedbackShown) return;
+  feedbackShown = true;
+  const q = currentQuestions[questionIndex];
+  const correct = index === q.correct;
+  const content = document.getElementById('game-content');
+  const t = T[state.lang] || T['en'];
+
+  document.querySelectorAll('.option-btn').forEach((btn,i) => {
+    btn.style.pointerEvents = 'none';
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === index && !correct) btn.classList.add('wrong');
+  });
+
+  const starsEarned = correct ? Math.floor(Math.random()*5)+1 : 0;
+  if (correct) {
+    state.stars += starsEarned;
+    confetti();
+  } else {
+    hearts = Math.max(0, hearts - 1);
+  }
+
+  const fb = document.createElement('div');
+  fb.className = `feedback-box ${correct ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `
+    <div class="fb-icon">${correct ? '🌟' : '💧'}</div>
+    <div class="fb-text">
+      <strong>${correct ? t.correctText : t.wrongText}</strong>
+      <p>${q.explain}</p>
+    </div>
+  `;
+  content.appendChild(fb);
+
+  const btn = document.createElement('button');
+  btn.className = `continue-btn ${correct ? '' : 'wrong-btn'}`;
+  btn.textContent = t.continueBtn;
+  btn.onclick = () => {
+    questionIndex++;
+    if (hearts <= 0) { showLessonComplete(false); return; }
+    renderQuestion();
+  };
+  content.appendChild(btn);
+  document.getElementById('total-stars').textContent = state.stars;
+}
+
+function showLessonComplete(success = true) {
+  state.lessonsCompleted++;
+  buildLessonsList();
+  updateProfileScreen();
+  const starsGained = Math.max(1, Math.floor(Math.random() * 10) + (success ? 5 : 1));
+  state.stars += starsGained;
+  const t = T[state.lang] || T['en'];
+  document.getElementById('popup-title').textContent = t.lessonComplete;
+  document.getElementById('popup-score').textContent = `+${starsGained} ⭐`;
+  const starsRow = document.getElementById('popup-stars');
+  const count = Math.min(5, starsGained);
+  starsRow.innerHTML = Array.from({length:count}, (_,i) => `<span class="star-anim">⭐</span>`).join('') + Array.from({length:5-count}, () => `<span class="star-anim">🩶</span>`).join('');
+  document.getElementById('stars-popup').style.display = 'block';
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById('total-stars').textContent = state.stars;
+}
+
+function closePopup() {
+  document.getElementById('stars-popup').style.display = 'none';
+  document.getElementById('overlay').classList.remove('active');
+  showScreen('home-screen');
+}
+
+function runCode() {
+  const code = document.getElementById('user-code').value;
+  const iframe = document.getElementById('preview-iframe');
+  iframe.srcdoc = code;
+  iframe.style.height = '200px';
+
+  // Accuracy check
+  const challenge = document.getElementById('editor-challenge').textContent;
+  let score = 0;
+  if (code.includes('<h1') || code.includes('<h2') || code.includes('<h3')) score += 20;
+  if (code.includes('Hello Duck') || code.includes('hello duck')) score += 30;
+  if (code.includes('<p')) score += 20;
+  if (code.includes('<html') || code.includes('<!DOCTYPE')) score += 15;
+  if (code.includes('<body')) score += 15;
+  score = Math.min(100, score);
+
+  const fill = document.getElementById('accuracy-fill');
+  const pct = document.getElementById('accuracy-pct');
+  fill.style.width = score + '%';
+  fill.style.background = score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--yellow)' : 'var(--red)';
+  pct.textContent = score + '%';
+
+  if (score >= 50) {
+    state.stars += Math.floor(score / 10);
+    document.getElementById('total-stars').textContent = state.stars;
+    if (score >= 80) confetti();
+  }
+}
+
+function selectAmount(n) {
+  document.getElementById('donate-amount').value = n;
+  document.querySelectorAll('.amount-chip').forEach(c => c.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+
+function confetti() {
+  const colors = ['#FFD93D','#4ECDC4','#FF6B35','#A855F7','#22C55E','#EF4444'];
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'confetti-piece';
+      div.style.cssText = `
+        left:${Math.random()*100}%;
+        top:${Math.random()*30}%;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        transform:rotate(${Math.random()*360}deg);
+        animation-delay:${Math.random()*0.5}s;
+        width:${6+Math.random()*8}px;
+        height:${6+Math.random()*8}px;
+      `;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2000);
+    }, i * 50);
+  }
+}
+
+// Init
+document.getElementById('donate-btn-text').onclick = () => {
+  const amt = document.getElementById('donate-amount').value;
+  if (!amt || amt <= 0) return alert('Please enter an amount');
+  alert(`Thank you for your support of $${amt}! 💜\nPlease scan the KHQR code above to complete payment.`);
+};
+
+</script>
+</body>
+</html>
